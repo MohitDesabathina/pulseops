@@ -1,0 +1,5 @@
+# PulseOps | 2026-12-29
+Native local Node 24, TypeScript, React, Prometheus and Grafana. Two bundled synthetic HTTP services with reversible timeout and failure injection. Constrain probes to known loopback endpoints. Measure real status, latency and availability. Evaluate a 99% availability target and multi-window error-budget burn with explicit startup and recovery. Persist checks and incident transitions in SQLite. UI includes timeline, service history and fault controls. Expose metrics to Prometheus and automatically provision a local Grafana dashboard. Never expose credentials. No external monitoring.
+
+## Self-review
+Test thresholds, partial and delayed responses, malformed inputs, timeline deduplication, recovery, concurrent updates, retention, lock and restart. Verify sidecar health and scraping. Verify offline binaries, hash checks, keyboard and both themes, populated benchmark, launcher, deterministic source and clean setup from a Unicode directory. Preserve native data and isolate processes started by each instance.
