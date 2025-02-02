@@ -1,0 +1,21 @@
+{
+  "name": "pulseops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.ts",
+    "start": "node src/app.ts"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/react": "18.3.26",
+    "@types/react-dom": "18.3.7",
+    "@types/node": "24.10.1"
+  }
+}
