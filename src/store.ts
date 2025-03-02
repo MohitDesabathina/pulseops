@@ -169,3 +169,31 @@ export class Store {
  incidents(){return this.sql('SELECT * FROM incidents ORDER BY id DESC LIMIT 100').all()}
 }
 
+export async function check(url:string,timeout=600):Promise<Sample>{
+ const parsed=new URL(url);
+ if(parsed.protocol!=='http:'||parsed.hostname!=='127.0.0.1'||parsed.username||parsed.password||
+    !parsed.port||!Number.isInteger(timeout)||timeout<1||timeout>60000)throw Error('Invalid local probe');
+ const start=performance.now();
+ let ok=0;
+ try{
+  const r=await fetch(parsed,{signal:AbortSignal.timeout(timeout),redirect:'error'});
+  const reader=r.body?.getReader();
+  if(reader){
+   let size=0;
+   try{
+    if(r.status===200){
+     while(size<=2){
+      const chunk=await reader.read();
+      if(chunk.done){ok=Number(size===2);break}
+      for(const byte of chunk.value){
+       if(size>1||byte!==(size===0?111:107)){size=3;break}
+       size++;
+      }
+     }
+    }
+   }finally{await reader.cancel()}
+  }
+ }catch{ok=0}
+ return {at:Date.now(),ms:Math.round((performance.now()-start)*100)/100,ok};
+}
+
