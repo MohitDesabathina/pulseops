@@ -19,7 +19,16 @@ test('startup, burn and recovery',()=>{
  assert.equal(db.state('catalog',72000).slow!>6,true);
  db.db.close();
 });
-
+test('boundaries',()=>{
+ const s=evaluate([{at:1,ok:0,ms:1}],300001);
+ assert.equal(s.fast,null);assert.equal(s.count,0);
+ const db=new Store(':memory:');
+ db.record('catalog',{at:1,ok:1,ms:2});
+ assert.throws(()=>db.record('catalog',{at:1,ok:0,ms:1}));
+ assert.throws(()=>db.record('catalog',{at:2,ok:7,ms:1}));
+ assert.equal(db.state('catalog',3).count,1);
+ db.db.close();
+});
 
 
 
