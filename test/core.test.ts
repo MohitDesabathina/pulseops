@@ -29,6 +29,14 @@ test('boundaries',()=>{
  assert.equal(db.state('catalog',3).count,1);
  db.db.close();
 });
-
+test('lock and restart',()=>{
+ const path='.runtime/'+randomUUID()+'.sqlite';
+ const a=new Store(path),b=new Store(path);
+ a.db.exec('BEGIN IMMEDIATE');
+ assert.throws(()=>b.record('checkout',{at:1,ok:0,ms:2}),/locked/);
+ a.db.exec('ROLLBACK');a.db.close();
+ b.record('checkout',{at:1,ok:1,ms:2});b.db.close();
+ const c=new Store(path);assert.equal(c.state('checkout',2).count,1);c.db.close();
+});
 
 
