@@ -38,5 +38,19 @@ test('lock and restart',()=>{
  b.record('checkout',{at:1,ok:1,ms:2});b.db.close();
  const c=new Store(path);assert.equal(c.state('checkout',2).count,1);c.db.close();
 });
-
+test('HTTP success, timeout and failure',async()=>{
+ const s=createServer((req,res)=>{
+  if(req.url==='/slow')return;
+  if(req.url==='/bad')res.statusCode=503;
+  res.end('ok');
+ });
+ s.listen(0,'127.0.0.1');await once(s,'listening');
+ try{
+  const a=s.address();if(!a||typeof a==='string')throw Error();
+  const url='http://127.0.0.1:'+a.port;
+  assert.equal((await check(url)).ok,1);
+  assert.equal((await check(url+'/bad')).ok,0);
+  assert.equal((await check(url+'/slow',40)).ok,0);
+ }finally{s.close();s.closeAllConnections()}
+});
 
