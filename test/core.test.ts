@@ -53,4 +53,14 @@ test('HTTP success, timeout and failure',async()=>{
   assert.equal((await check(url+'/slow',40)).ok,0);
  }finally{s.close();s.closeAllConnections()}
 });
-
+test('populated state retrieval',{skip:process.env.SUITE!=='full'},()=>{
+ const db=new Store(':memory:');
+ db.db.exec("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<43200) INSERT INTO checks SELECT 'catalog',i*2000,i%100!=0,2 FROM n");
+ let raw:number[]=[];
+ for(let i=0;i<520;i++){
+   const start=performance.now(),state=db.state('catalog',86400000);
+   const ms=performance.now()-start;
+   assert.equal(state.count,150);if(i>=20)raw.push(ms);
+ }
+ writeFileSync('.runtime/bench.json',JSON.stringify(raw));db.db.close();
+});
