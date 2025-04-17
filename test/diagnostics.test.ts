@@ -26,7 +26,34 @@ test('exact thresholds, half-open windows, allowance and nearest rank',()=>{
  assert.equal(evaluate(samples,now).firing,false);
 });
 
-
+test('stale data never resolves an incident and gaps remain unfilled',()=>{
+ const store=new Store(':memory:');
+ try{
+  for(let i=1;i<=5;i++)store.record('catalog',{at:i*1000,ok:0,ms:3});
+  const active=store.state('catalog',15_000);
+  assert.equal(active.firing,true);
+  assert.equal(active.stale,false);
+  assert.equal(store.state('catalog',15_001).stale,true);
+  assert.equal(store.state('catalog',15_001).firing,false);
+  const stale=store.state('catalog',305_000);
+  assert.equal(stale.count,0);
+  assert.equal(stale.ageMs,300_000);
+  assert.equal(stale.p95,null);
+  assert.equal(stale.activeIncident,active.activeIncident);
+  assert.equal(store.incidents()[0].ended,null);
+  for(let i=0;i<5;i++)store.record('catalog',{at:306_000+i*2000,ok:1,ms:1});
+  const row=store.incidents()[0];
+  assert.equal(row.start_fast,100);
+  assert.equal(row.start_errors,5);
+  assert.equal(row.end_fast,0);
+  assert.equal(row.ended,314_000);
+  store.record('catalog',{at:320_000,ok:1,ms:1});
+  const after=store.state('catalog',320_000);
+  assert.equal(after.count,6);
+  assert.equal(after.gapCount,1);
+  assert.equal(after.maxGapMs,6000);
+ }finally{store.db.close()}
+});
 
 
 
