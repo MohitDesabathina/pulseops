@@ -55,7 +55,28 @@ test('stale data never resolves an incident and gaps remain unfilled',()=>{
  }finally{store.db.close()}
 });
 
-
+test('cache boundaries, external writers, legacy incidents and result ownership',()=>{
+ const file='.runtime/'+randomUUID()+'.sqlite';
+ const old=new DatabaseSync(file);
+ old.exec("CREATE TABLE incidents(id INTEGER PRIMARY KEY,service TEXT,started INTEGER,ended INTEGER); INSERT INTO incidents VALUES(1,'catalog',1,2);");
+ old.close();
+ const a=new Store(file),b=new Store(file);
+ try{
+  assert.equal(a.incidents()[0].start_fast,null);
+  a.record('checkout',{at:1,ok:1,ms:2});
+  const first=a.state('checkout',2);
+  first.history[0].ms=999;
+  assert.equal(a.state('checkout',3).p50,2);
+  assert.equal(a.state('checkout',3).history[0].ms,2);
+  b.record('checkout',{at:4,ok:0,ms:10});
+  assert.equal(a.state('checkout',4).count,2);
+  assert.equal(a.state('checkout',2).count,1);
+  assert.equal(a.state('checkout',4).count,2);
+  assert.equal(a.state('checkout',60_001).shortCount,1);
+  assert.equal(a.state('checkout',60_004).shortCount,0);
+  assert.equal(a.state('checkout',300_001).count,1);
+ }finally{a.db.close();b.db.close()}
+});
 
 
 
