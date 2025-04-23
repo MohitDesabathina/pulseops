@@ -78,5 +78,14 @@ test('cache boundaries, external writers, legacy incidents and result ownership'
  }finally{a.db.close();b.db.close()}
 });
 
-
+test('invalid samples fail before state changes, targets limited to local simulator',async()=>{
+ const db=new Store(':memory:');
+ try{
+  for(const ms of [-1,NaN,Infinity])assert.throws(()=>db.record('checkout',{at:100,ok:1,ms}));
+  assert.throws(()=>db.record('checkout',{at:1.5,ok:1,ms:1}));
+  assert.throws(()=>db.record('checkout',{at:11,ok:0.5,ms:1}));
+  assert.equal(db.state('checkout',120).count,0);
+  await assert.rejects(check('https://example.invalid:443/health'),/Invalid local probe/);
+ }finally{db.db.close()}
+});
 
