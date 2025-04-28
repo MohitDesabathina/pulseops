@@ -14,7 +14,25 @@ test('local origin and authority checks',()=>{
  assert.ok(!permitted(host,host,'null',undefined));
 });
 
-
+test('independent write status and stale series',()=>{
+ const health=new WriteHealth();
+ health.record('catalog',false);
+ health.record('checkout',true);
+ assert.ok(!health.ok('catalog'));
+ assert.match(health.summary(),/catalog/);
+ const store=new Store(':memory:');
+ try{
+  store.record('catalog',{ok:1,at:1000,ms:9});
+  const read=(at:number)=>metrics([{...store.state('catalog',at),storageOk:health.ok('catalog')}]);
+  assert.doesNotMatch(read(2000),/pulse_up\{/);
+  health.record('catalog',true);
+  assert.equal(health.summary(),'OK');
+  assert.match(read(2000),/pulse_up\{service="catalog"\} 1/);
+  assert.match(read(2000),/pulse_p95_ms\{service="catalog"\} 9/);
+  assert.doesNotMatch(read(12000),/pulse_up\{/);
+  assert.match(read(12000),/pulse_stale\{service="catalog"\} 1/);
+ }finally{store.db.close()}
+});
 
 
 
