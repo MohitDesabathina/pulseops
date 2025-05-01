@@ -34,5 +34,8 @@ test('independent write status and stale series',()=>{
  }finally{store.db.close()}
 });
 
-
+test('reject invalid scrape target before creating files',async()=>{
+ await assert.rejects(monitors('.runtime/not-used','localhost:8000'),/Invalid local target/);
+ await assert.rejects(monitors('.runtime/not-used','127.0.0.1:65536'),/Invalid local target/);
+});
 
