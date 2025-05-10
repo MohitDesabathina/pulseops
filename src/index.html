@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>PulseOps · Service health</title>
+ <style>
+*{box-sizing:border-box}
+body{
+ color-scheme:light;--bg:#f2f5f7;--panel:white;--ink:#112738;--muted:#526579;--line:#d7e0e7;
+ --ok:#006857;--fail:#a8223a;--warn:#8f4b04;--mint:#dcf5ed;--red:#ffe8eb;--amber:#fff0d7;
+ font:15px/1.5 "Segoe UI",system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums
+}
+body.dark{
+ color-scheme:dark;--bg:#0c1721;--panel:#142633;--ink:#eef7fd;--muted:#b4c7d7;--line:#344d5f;
+ --ok:#69e9c7;--fail:#ff93a0;--warn:#ffc580;--mint:#133e36;--red:#4b2632;--amber:#433527
+}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+main,.wrap{max-width:1360px;padding:0 clamp(12px,3vw,42px);margin:auto}
+.wrap,.row,nav,.group,.brand,.fault,.filters,.track{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.wrap,.row,.fault,.track{justify-content:space-between}
+.wrap{padding-top:12px;padding-bottom:12px}
+.brand{font-size:23px;letter-spacing:-.9px;font-weight:720}
+.brand svg{color:var(--panel);background:var(--ok);border-radius:10px}
+.brand span,.good,a{color:var(--ok)}
+a{font-weight:610;text-underline-offset:3px}
+nav{gap:17px;font-size:14px}
+button,select{font:inherit;font-weight:560;font-size:14px;padding:9px 13px;min-height:40px;border-radius:9px;background:var(--panel);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+button:hover,select:hover{border-color:var(--ok)}
+button:disabled,select:disabled{opacity:.66;cursor:default}
+:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+h1,h2,h3,p,dd,dl{margin:0}
+h1{font-size:clamp(27px,3vw,35px);letter-spacing:-1px}
+h2{font-size:22px;letter-spacing:-.6px}
+h3{font-size:16px}
+p,small,dt,.muted,th{color:var(--muted);font-size:13px}
+.intro{padding:17px 0}
+.intro p{font-size:14px;margin-top:2px}
+.service h2{text-transform:capitalize}
+article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0;padding:clamp(14px,1.7vw,22px)}
+.bad{color:var(--fail)}.warm{color:var(--warn)}
+strong,.callout,.error{padding:5px 10px;border-radius:8px;display:inline-block;overflow-wrap:anywhere;line-height:1.5}
+strong{font-size:13px}
+strong.good,.callout.good{background:var(--mint)}
+strong.bad,.callout.bad,.error{background:var(--red)}
+strong.warm,.callout.warm{background:var(--amber)}
+.error{color:var(--fail);margin-bottom:14px}
+.stats,.latency{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.stats div{background:var(--bg);border-radius:10px;padding:10px}
+dd{font-weight:640;overflow-wrap:anywhere}
+.stats dd{font-size:clamp(19px,1.7vw,24px);letter-spacing:-.6px}
+.latency{margin:10px 0}
+.latency dd{font-size:16px}
+.history svg{display:block;width:100%;height:98px}
+.track{margin:8px 0 2px}
+.track b{font-size:13px}
+.budget{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.budget p{margin-top:4px}
+.callout{display:block;font-size:14px;margin:10px 0;padding:9px 12px}
+.fault{font-size:14px;font-weight:640;border-top:1px solid var(--line);padding-top:11px;margin-top:12px}
+.fault select{min-width:140px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:610;color:var(--ok);font-size:14px}
+.timeline{margin-top:18px}
+.filters{align-items:end;margin-top:10px}
+.filters label{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.filters select{display:block;margin-top:5px;min-width:138px}
+.scroll{overflow:auto;max-height:325px;padding:0 4px;margin:8px -4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 10px}
+th{position:sticky;top:0;background:var(--panel);font-size:13px;font-weight:610}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+footer{margin:14px 0 26px;color:var(--muted);font-size:13px}
+.empty{background:var(--bg);padding:16px;margin-top:13px;border-radius:9px}
+@media(max-width:850px){
+ article{grid-template-columns:1fr;gap:12px}
+ nav{gap:12px}
+}
+@media(max-width:550px){
+ nav{gap:9px;font-size:13px}
+ select{font-size:16px}
+ .stats div{padding:7px}
+ .stats{gap:6px}
+ .stats dd{font-size:17px}
+ .intro{padding:12px 0}
+ .filters label{flex:1}
+ .filters select{width:100%;min-width:0}
+ .track{gap:4px}
+ .timeline{margin-top:12px}
+}
+ </style>
+ <script defer src="/react.js"></script>
+ <script defer src="/dom.js"></script>
+ <script defer src="/app.js"></script>
+</head>
+<body><div id="root"><noscript>Enable JavaScript to inspect local checks.</noscript></div></body>
+</html>
