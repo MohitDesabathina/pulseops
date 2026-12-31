@@ -2,7 +2,11 @@
 
 Inject a timeout or an error into a local HTTP service and follow the incident from the first failed probe to recovery. TypeScript records observations in SQLite and exposes metrics to Prometheus and Grafana.
 
-[Implementation](src/store.ts) · [Tests](test/diagnostics.test.ts) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/store.ts) · [Tests](test/diagnostics.test.ts) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/pulseops/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/pulseops/blob/4634f598ee6968dc6e78b560dc3db3a698fe6507/test/diagnostics.test.ts#L29) · Stale observations must leave an incident open, and missing intervals must remain visible.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 ## Local setup
 
@@ -14,7 +18,3 @@ verify.bat fast checks TypeScript and runs unit tests. Full adds a populated que
 
 ## Service checks and error budgets
 The console shows observed checks over the latest five minutes. Whole failure allowance is floor(check count / 100). No time-based uptime projection. A stale sample suppresses firing and retains unresolved incident evidence. Export reflects filtered incident rows. To recheck Windows transfer use the bundled Node with SUITE=full and --test test/*.test.ts and run probe.mjs separately. Use the original setup for a fully pinned developer environment.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.

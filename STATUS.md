@@ -1,4 +1,14 @@
-> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+# Development notes
+
+GitHub records December 30, 2026 (UTC) as the creation date of this repository. Earlier commit dates include reconstructed milestones and cannot establish the original development timeline. For example, the [version of SPEC.md recorded on 2025-01-25](https://github.com/MohitDesabathina/pulseops/blob/261071181f05ae9d67ba1db1123322f3a845c329/SPEC.md) contains a reference to 2026-12-29.
+
+Earlier work logs refer to “Agent 2.” The [documentation change](https://github.com/MohitDesabathina/pulseops/commit/8d932f7962a50db6e69ccc1374eac776fec744f9) preserves the original wording in its diff. That label does not identify the author of individual code changes.
+
+OpenAI Codex assisted with documentation and CI configuration. See the [workflow](.github/workflows/ci.yml) for the checks it runs and [GitHub Actions](https://github.com/MohitDesabathina/pulseops/actions/workflows/ci.yml) for results by commit. The [benchmark notes](BENCHMARK.md) describe the available measurements.
+
+## Historical log
+
+The entries below retain the original build notes. Pending tasks, local paths and packaging results reflect those runs. Some referenced files are outside this repository. Follow the [README](README.md) for current instructions.
 
 # IMPLEMENTING | New app, portfolio inspected. Next verify native artifacts and runtime.
 npm test SUITE=full 5 passed 3.748s. First Grafana timeout, fixed fresh startup wait, WAL and org provisioning. React root typing fixed. node probe.mjs exit 0 dashboard, Prometheus samples, fault and recovery. Inspected screenshots. npm audit zero findings. Next offline release.
