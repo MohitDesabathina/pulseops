@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | New app, portfolio inspected. Next verify native artifacts and runtime.
 npm test SUITE=full 5 passed 3.748s. First Grafana timeout, fixed fresh startup wait, WAL and org provisioning. React root typing fixed. node probe.mjs exit 0 dashboard, Prometheus samples, fault and recovery. Inspected screenshots. npm audit zero findings. Next offline release.
 Release 6a36205 setup exit 1 Get-FileHash unavailable in child PowerShell. Switched to streaming .NET SHA256. Next repeat release.
