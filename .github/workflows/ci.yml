@@ -32,3 +32,22 @@ jobs:
       - run: node_modules/.bin/tsc -p tsconfig.server.json
       - run: npm run build
       - run: npm test
+      - name: Report release dates for the tested manifests
+        shell: bash
+        run: |
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:package.json)" == "e89126e398278f3cee9a962e858502fbcf132dd4" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [package.json](https://github.com/MohitDesabathina/pulseops/blob/cd0de3973bbbd83ab05f69f4421f6607fbe7b65e/package.json) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2025-02-02, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [TypeScript 5.9.3](https://github.com/MohitDesabathina/pulseops/blob/cd0de3973bbbd83ab05f69f4421f6607fbe7b65e/package.json#L16) | [2025-09-30](https://www.npmjs.com/package/typescript/v/5.9.3) | [npm publication](https://registry.npmjs.org/typescript) |
+
+          RELEASES
+          else
+            echo "package.json changed. Skipping the previous release comparison."
+          fi
+          if [[ -s "$GITHUB_STEP_SUMMARY" ]]; then cat "$GITHUB_STEP_SUMMARY"; fi
